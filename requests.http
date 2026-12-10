@@ -1,0 +1,119 @@
+### Peticiones de ejemplo (IntelliJ HTTP Client / extension "REST Client" de VS Code)
+@host = http://localhost:8080
+
+### ---------- USUARIOS ----------
+
+### Crear usuario
+POST {{host}}/api/v1/users
+Content-Type: application/json
+
+{
+  "username": "aperez",
+  "firstName": "Ana",
+  "lastName": "Perez",
+  "email": "ana.perez@demo.com",
+  "documentNumber": "V-12345678",
+  "phone": "+58 412 5550000"
+}
+
+### Repetir la peticion anterior -> 422 BE-100 (mensaje generico; el motivo queda en el log)
+
+### Validacion de campos -> 400 DE-400 con un mensaje generico por campo
+POST {{host}}/api/v1/users
+Content-Type: application/json
+
+{
+  "username": "ab",
+  "lastName": "Perez",
+  "email": "no-es-un-correo",
+  "documentNumber": "1"
+}
+
+### Consultar por id
+GET {{host}}/api/v1/users/1
+
+### No existe -> 404 BE-103
+GET {{host}}/api/v1/users/9999
+
+### Listar con filtros
+GET {{host}}/api/v1/users?status=ACTIVE&search=perez&page=0&size=10
+
+### Actualizar
+PUT {{host}}/api/v1/users/1
+Content-Type: application/json
+
+{
+  "firstName": "Ana Maria",
+  "lastName": "Perez",
+  "email": "ana.perez@demo.com",
+  "phone": "+58 412 5551111"
+}
+
+### Inactivar
+PATCH {{host}}/api/v1/users/1/status
+Content-Type: application/json
+
+{ "status": "INACTIVE" }
+
+### Eliminar (422 BE-105 si tiene expediente)
+DELETE {{host}}/api/v1/users/1
+
+
+### ---------- EXPEDIENTES ----------
+
+### Crear expediente (422 BE-104 si el usuario esta inactivo, 422 BE-201 si ya tiene uno)
+POST {{host}}/api/v1/employee-files
+Content-Type: application/json
+
+{
+  "userId": 1,
+  "position": "Analista de Sistemas",
+  "department": "Tecnologia",
+  "hireDate": "2024-03-15",
+  "salary": 2500.50,
+  "contractType": "PERMANENT",
+  "notes": "Ingreso por concurso"
+}
+
+### Tipo de contrato invalido -> 400 DE-400
+POST {{host}}/api/v1/employee-files
+Content-Type: application/json
+
+{
+  "userId": 1,
+  "position": "Analista",
+  "department": "Tecnologia",
+  "hireDate": "2024-03-15",
+  "salary": 2500,
+  "contractType": "FREELANCE"
+}
+
+### Consultar por id
+GET {{host}}/api/v1/employee-files/1
+
+### Consultar por numero -> 404 BE-202
+GET {{host}}/api/v1/employee-files/number/EXP-1999-000001
+
+### Expediente de un usuario
+GET {{host}}/api/v1/employee-files/user/1
+
+
+### ---------- CORREO ----------
+
+### Enviar correo (502 BE-300 si no hay servidor SMTP)
+POST {{host}}/api/v1/emails/send
+Content-Type: application/json
+
+{
+  "to": ["ana.perez@demo.com"],
+  "cc": ["rrhh@demo.com"],
+  "subject": "Bienvenida",
+  "body": "<h1>Hola Ana</h1><p>Tu expediente fue creado.</p>",
+  "html": true
+}
+
+### Bitacora de envios fallidos
+GET {{host}}/api/v1/emails?status=FAILED
+
+### Consultar un envio
+GET {{host}}/api/v1/emails/1

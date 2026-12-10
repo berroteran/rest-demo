@@ -1,0 +1,76 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: rest-demo
+
+  # --- Persistencia: H2 en archivo (./data/restdemo.mv.db) ---
+  datasource:
+    # AUTO_SERVER permite abrir la misma base desde DBeaver mientras la app corre
+    url: jdbc:h2:file:./data/restdemo;AUTO_SERVER=TRUE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: true
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+  # --- Correo (SMTP). Por defecto apunta a un SMTP local tipo Mailpit/MailHog ---
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${MAIL_SMTP_AUTH:false}
+      mail.smtp.starttls.enable: ${MAIL_SMTP_STARTTLS:false}
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 5000
+      mail.smtp.writetimeout: 5000
+
+  # Rutas inexistentes -> NoHandlerFoundException -> BE-905 con el formato estandar de error
+  mvc:
+    throw-exception-if-no-handler-found: true
+  web:
+    resources:
+      add-mappings: false
+
+  jackson:
+    default-property-inclusion: non_null
+    deserialization:
+      # Un campo desconocido en el payload es un error de datos (DE-400)
+      fail-on-unknown-properties: true
+
+app:
+  mail:
+    # smtp = envio real por SMTP | log = solo escribe el correo en el log (sin servidor)
+    mode: ${MAIL_MODE:smtp}
+    from: ${MAIL_FROM:no-reply@rest-demo.local}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  health:
+    mail:
+      enabled: false
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  pattern:
+    level: "%5p [%X{traceId:-}]"
+  level:
+    com.demo.restdemo: INFO

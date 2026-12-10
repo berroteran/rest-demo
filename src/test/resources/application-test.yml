@@ -1,0 +1,11 @@
+spring:
+  datasource:
+    # Base en memoria, distinta por cada contexto de pruebas
+    url: jdbc:h2:mem:test-${random.uuid};DB_CLOSE_DELAY=-1
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+
+app:
+  mail:
+    mode: log
